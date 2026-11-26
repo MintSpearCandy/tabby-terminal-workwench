@@ -5,6 +5,8 @@ import { UNGROUPED_SCENE_ID, UNGROUPED_SCENE_NAME } from '../constants'
 import { visibleScenes } from '../model'
 import { QuickButton, QuickButtonAction, Scene, Snippet } from '../types'
 import { ColorSwatchesComponent } from '../components/colorSwatches.component'
+import { TemplateHelpModalComponent } from '../components/templateHelpModal.component'
+import { SidebarHostService } from '../services/sidebarHost.service'
 import { WorkwenchStore } from '../services/store.service'
 
 /** Combined editable shape: snippet content plus binding invocation. */
@@ -59,8 +61,8 @@ interface ButtonDraft {
                 </select>
             </div>
             <div class="twx-template-tools">
-                <button type="button" class="twx-row-btn" (click)="insertTemplate(contentInput, '{{param}}')">
-                    插入参数 {{ '{{param}}' }}
+                <button type="button" class="twx-row-btn" (click)="insertTemplate(contentInput, '{{t}}')">
+                    插入参数 {{ '{{名称}}' }}
                 </button>
                 <button type="button" class="twx-row-btn" (click)="insertDelay(contentInput)">
                     插入延时 {{ '{{delay:2000}}' }}
@@ -71,9 +73,9 @@ interface ButtonDraft {
                 <button type="button" class="twx-row-btn" (click)="insertTemplate(contentInput, '{{js: }}')">
                     插入 JS {{ '{{js:...}}' }}
                 </button>
-                <span class="twx-template-hint">
-                    参数会在执行前弹窗填写；延时只在直接执行时生效；文件块执行时弹出系统选择框（命名块可在 JS 中经 files.<名称> 引用 name/path 等属性）；JS 块在执行瞬间求值，可用 params / files / clipboardText / session（目标会话与输出快照）/ now / os。
-                </span>
+                <button type="button" class="twx-row-btn twx-help-entry" (click)="openHelp()">
+                    <i class="fas fa-book-open"></i> 模板语法说明
+                </button>
             </div>
             <label class="twx-checkbox">
                 <input type="checkbox" [(ngModel)]="draft.appendCR" [disabled]="containsDelay" />
@@ -114,7 +116,22 @@ export class ButtonEditorComponent implements OnChanges {
         private store: WorkwenchStore,
         private platform: PlatformService,
         private host: ElementRef<HTMLElement>,
+        private modalHost: SidebarHostService,
     ) { }
+
+    /** Open the template-syntax reference (replaces the old hint line). */
+    openHelp (): void {
+        const ref = this.modalHost.openModal(TemplateHelpModalComponent)
+        let settled = false
+        const subscription = ref.instance.done.subscribe(() => {
+            if (settled) {
+                return
+            }
+            settled = true
+            subscription.unsubscribe()
+            this.modalHost.closeModal(ref)
+        })
+    }
 
     get sceneOptions (): Scene[] {
         return visibleScenes(this.store.snapshot)

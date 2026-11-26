@@ -56,7 +56,7 @@ interface SceneEntry {
                                [style.color]="entry.scene.color"></i>
                             <span class="ms-2 no-wrap">{{ entry.scene.name }}</span>
                             <span class="text-muted no-wrap ms-2">{{ entry.scene.buttons.length }} 个按钮</span>
-                            <span *ngIf="entry.scene.id === activeSceneId" class="badge text-bg-success ms-2">使用中</span>
+                            <span *ngIf="entry.scene.id === activeSceneId" class="twx-scene-active-badge ms-2" title="当前使用中的场景">使用中</span>
                             <div class="me-auto"></div>
                             <button type="button" class="btn btn-sm btn-link ms-2"
                                     [disabled]="i === 0" title="上移"

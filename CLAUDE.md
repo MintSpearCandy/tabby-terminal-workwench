@@ -73,6 +73,8 @@ Tabby ConfigProxy 的坑（store 注释里也有记录）：
 
 `styles.ts`（GLOBAL_STYLES）+ `theme.ts`（THEME_TOKENS）由 `SidebarHostService.ensureStyles()` 注入为单个 `<style>` 元素——不走 webpack scss。规则：只用 `--twx-*` token 不写死颜色；class 一律 `twx-` 前缀。组件模板包在 `<twx-xxx>` 自定义宿主标签里（默认 `display:inline`），**新增组件必须在 styles.ts 给宿主加 flex 参与规则**，否则内部 section 不参与侧栏 flex 列分配。
 
+**模板里展示字面 `{{...}}` 的坑**：组件模板（含说明文档类静态内容）中直接写 `{{delay:3000}}` 等字面标签会被 Angular 当**插值表达式**解析，JIT 编译报 `Parser Error` → Angular bootstrap 中断 → **整个插件静默消失**（typecheck 全绿）。展示此类文本必须用 `[textContent]` 绑定组件常量（见 `templateHelpModal.component.ts`）或 `{{ '{{' }}` 拼接转义。
+
 ## 调试与验证环境
 
 调试 Tabby 核心/插件行为前先读 `tabby-debug`（或 `tabby-plugin-debug`）skill，不要凭空猜 Tabby 内部结构。

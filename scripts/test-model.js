@@ -463,6 +463,31 @@ assert.equal(jsr.text, 'undefined')
 jsr = jsTemplate.resolveJsTemplates('{{js: typeof require }}', jsCtx())
 assert.equal(jsr.text, 'undefined')
 
+// async results are rejected with a clear error instead of silently empty
+jsr = jsTemplate.resolveJsTemplates('x{{js: new Promise(r => r(1))}}x', jsCtx())
+assert.equal(jsr.errors.length, 1)
+assert.equal(jsr.errors[0].includes('#1'), true)
+assert.equal(jsr.errors[0].includes('Promise'), true)
+assert.equal(jsr.text.includes('undefined'), false)
+
+// errors carry the tag position and excerpt (second tag failing)
+jsr = jsTemplate.resolveJsTemplates('{{js: 1}} then {{js: throw new Error("second boom")}}', jsCtx())
+assert.equal(jsr.errors.length, 1)
+assert.equal(jsr.errors[0].includes('#2'), true)
+assert.equal(jsr.errors[0].includes('second boom'), true)
+// long sources are excerpted with an ellipsis
+jsr = jsTemplate.resolveJsTemplates(`{{js: const padding = '${'x'.repeat(80)}'; throw new Error('deep issue')}}`, jsCtx())
+assert.equal(jsr.errors.length, 1)
+assert.equal(jsr.errors[0].includes('…'), true)
+assert.equal(jsr.errors[0].length < 160, true)
+
+// script cache: same source resolves repeatedly with identical results
+for (let i = 0; i < 3; i++) {
+    jsr = jsTemplate.resolveJsTemplates('n={{js: 6 * 7}}', jsCtx())
+    assert.deepEqual(jsr.errors, [])
+    assert.equal(jsr.text, 'n=42')
+}
+
 console.log('js template tests passed')
 
 // ── {{file}} template objects ───────────────────────────────────────────

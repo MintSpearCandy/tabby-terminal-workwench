@@ -121,11 +121,30 @@ export function stripJsTemplates (text: string): string {
 /** Statement keywords force function-body mode; anything else is an expression. */
 const JS_BODY_PATTERN = /\b(?:return|throw|let|const|var|if|for|while|switch|try)\b/
 
+/** Compiled-script cache: the same snippet re-runs without recompiling. */
+const scriptCache = new Map<string, vm.Script>()
+
+function compileScript (source: string): vm.Script {
+    let script = scriptCache.get(source)
+    if (!script) {
+        script = new vm.Script(source)
+        scriptCache.set(source, script)
+    }
+    return script
+}
+
+/** Short single-line excerpt identifying a failing tag in error messages. */
+function tagExcerpt (source: string): string {
+    const excerpt = source.replace(/\s+/g, ' ').trim().slice(0, 30)
+    return excerpt.length < source.replace(/\s+/g, ' ').trim().length ? `${excerpt}…` : excerpt
+}
+
 /**
  * Evaluate every js tag and substitute its result.  A source containing
  * statement keywords runs as a function body (explicit `return` needed);
- * otherwise it is wrapped as an expression.  Failures are collected — the
- * caller aborts execution so no unresolved tag ever reaches the terminal.
+ * otherwise it is wrapped as an expression.  Failures are collected with
+ * the tag's position and excerpt — the caller aborts execution so no
+ * unresolved tag ever reaches the terminal.
  */
 export function resolveJsTemplates (text: string, context: JsContext): JsResolveResult {
     const tags = scanJsTags(text)
@@ -135,13 +154,14 @@ export function resolveJsTemplates (text: string, context: JsContext): JsResolve
     const errors: string[] = []
     let out = ''
     let last = 0
-    for (const tag of tags) {
+    for (const [index, tag] of tags.entries()) {
         out += text.slice(last, tag.start)
+        const where = `JS 块 #${index + 1}（${tagExcerpt(tag.source)}）`
         try {
             const wrapped = JS_BODY_PATTERN.test(tag.source)
                 ? `(function(){ ${tag.source}\n })()`
                 : `(function(){ return (${tag.source}\n) })()`
-            const script = new vm.Script(wrapped)
+            const script = compileScript(wrapped)
             const sandbox = vm.createContext({
                 params: context.params,
                 clipboardText: context.clipboardText,
@@ -155,9 +175,14 @@ export function resolveJsTemplates (text: string, context: JsContext): JsResolve
                     warn: () => undefined, error: () => undefined,
                 },
             })
-            out += stringifyResult(script.runInContext(sandbox, { timeout: JS_EXECUTION_TIMEOUT_MS }))
+            const value = script.runInContext(sandbox, { timeout: JS_EXECUTION_TIMEOUT_MS })
+            if (value !== null && value !== undefined && typeof (value as { then?: unknown }).then === 'function') {
+                errors.push(`${where}返回了 Promise：JS 块是同步求值的，异步结果不会被等待，请改写为同步逻辑`)
+            } else {
+                out += stringifyResult(value)
+            }
         } catch (error) {
-            errors.push(`JS 片段执行失败：${(error as Error).message}`)
+            errors.push(`${where}执行失败：${(error as Error).message}`)
         }
         last = tag.end
     }

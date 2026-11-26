@@ -482,6 +482,21 @@ export const GLOBAL_STYLES = `
     .twx-item-preview {
         max-width: 40%; overflow: hidden; text-overflow: ellipsis;
     }
+    /* "使用中" pill on scene rows: bright success text on a faint tinted
+     * base with a tinted outline — high contrast on dark themes. */
+    .twx-scene-active-badge {
+        display: inline-block; flex: 0 0 auto; padding: 1px 7px; border-radius: 999px;
+        color: var(--twx-success);
+        background: color-mix(in srgb, var(--twx-success) 18%, transparent);
+        border: 1px solid color-mix(in srgb, var(--twx-success) 45%, transparent);
+        font-size: 10px; line-height: 1.6; font-weight: 600;
+    }
+    /* Action-type icon leading each snippet row (tooltip carries the words) */
+    .twx-item-icon { flex: 0 0 auto; font-size: 12px; }
+    .twx-item-icon.twx-type-fill { color: var(--twx-fg-muted); }
+    .twx-item-icon.twx-type-send { color: var(--twx-warning); }
+    .twx-item-icon.twx-type-copy { color: var(--twx-info); }
+    .twx-item-icon.twx-type-danger { color: var(--twx-danger); }
     /* Drag-sort affordance on settings-page button rows */
     .twx-item { cursor: grab; }
     .twx-item.is-dragging {
@@ -539,6 +554,29 @@ export const GLOBAL_STYLES = `
     .twx-checkbox { display: flex; align-items: center; gap: 6px; font-size: 12px; }
     .twx-template-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .twx-template-hint { flex: 1 0 100%; color: var(--twx-fg-muted); font-size: 11px; line-height: 1.45; }
+    .twx-help-entry { color: var(--twx-accent); border-color: color-mix(in srgb, var(--twx-accent) 40%, transparent); }
+    /* Template-syntax reference modal */
+    twx-template-help-modal { display: block; }
+    .twx-help { width: min(620px, calc(100vw - 32px)); }
+    .twx-help h5 { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 6px; font-size: 13.5px; }
+    .twx-help h5:first-child { margin-top: 0; }
+    .twx-help h5 code { font-size: 12px; color: var(--twx-accent); }
+    .twx-help p { margin: 0 0 8px; color: var(--twx-fg); font-size: 12.5px; line-height: 1.6; }
+    .twx-help .twx-help-note { color: var(--twx-fg-muted); font-size: 11.5px; }
+    .twx-help-code {
+        margin: 0 0 10px; padding: 9px 12px; overflow-x: auto;
+        border: 1px solid var(--twx-border); border-radius: 6px;
+        color: var(--twx-fg-emphasis); background: var(--twx-bg-deep);
+        font: 11.5px/1.6 "JetBrains Mono", Consolas, monospace;
+        white-space: pre;
+    }
+    .twx-help-table { width: 100%; margin: 0 0 10px; border-collapse: collapse; }
+    .twx-help-table td {
+        padding: 4px 8px; border-bottom: 1px solid var(--twx-border-dim);
+        color: var(--twx-fg); font-size: 11.5px; line-height: 1.5; vertical-align: top;
+    }
+    .twx-help-table td:first-child { white-space: nowrap; }
+    .twx-help-table code { color: var(--twx-accent); font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px; }
     .twx-editor-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 12px; }
 
     /* ── Responsive ── */

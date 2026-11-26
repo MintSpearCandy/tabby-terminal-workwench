@@ -10,10 +10,11 @@ import { WorkwenchStore } from '../services/store.service'
 
 /**
  * Indented button rows under one scene in the settings-page tree
- * (profiles-page item style: action badge, name, muted preview,
- * hover-reveal edit/delete).  Rows reorder by vertical drag only (the
- * shared SortableDirective); clicking a row opens the shared edit modal.
- * Creation is centralized in the parent's toolbar (filter + 新建 menu).
+ * (profiles-page item style: action-type icon with a hover tooltip,
+ * name, muted preview, hover-reveal edit/delete).  Rows reorder by
+ * vertical drag only (the shared SortableDirective); clicking a row opens
+ * the shared edit modal.  Creation is centralized in the parent's toolbar
+ * (filter + 新建 menu).
  */
 @Component({
     selector: 'twx-button-list',
@@ -26,7 +27,8 @@ import { WorkwenchStore } from '../services/store.service'
                  class="twx-collapse-item twx-item d-flex align-items-center p-1"
                  [attr.data-sortable-id]="item.binding.id"
                  (click)="edit(item)">
-                <span class="badge" [ngClass]="badgeClass(item)">{{ badge(item) }}</span>
+                <i class="fas fa-fw twx-item-icon"
+                   [ngClass]="iconClass(item)" [title]="typeLabel(item)"></i>
                 <span class="ms-3 no-wrap">{{ item.snippet.name || '未命名按钮' }}</span>
                 <span class="text-muted no-wrap ms-2 twx-item-preview" [title]="item.snippet.text">{{ preview(item) }}</span>
                 <div class="me-auto"></div>
@@ -116,25 +118,26 @@ export class ButtonListComponent implements OnDestroy {
         return this.isSend(item) && hasDangerousCommand(item.snippet.text)
     }
 
-    badge (item: ResolvedButton): string {
+    /** Action-type icon: the row's leading glyph (tooltip carries the words). */
+    iconClass (item: ResolvedButton): string {
         if (item.binding.action === 'copy') {
-            return '复制'
+            return 'fa-copy twx-type-copy'
         }
         if (this.isDangerous(item)) {
-            return '发送·高危'
+            return 'fa-triangle-exclamation twx-type-danger'
         }
-        return this.isSend(item) ? '发送' : '填充'
+        return this.isSend(item) ? 'fa-play twx-type-send' : 'fa-i-cursor twx-type-fill'
     }
 
-    /** Bootstrap badge variants, like the profiles page's type badges. */
-    badgeClass (item: ResolvedButton): string {
-        if (this.isDangerous(item)) {
-            return 'text-bg-danger'
-        }
+    /** Hover tooltip spelling out the invocation type. */
+    typeLabel (item: ResolvedButton): string {
         if (item.binding.action === 'copy') {
-            return 'text-bg-info'
+            return '复制到剪贴板'
         }
-        return this.isSend(item) ? 'text-bg-warning' : 'text-bg-secondary'
+        if (this.isDangerous(item)) {
+            return '发送并回车 · 高危'
+        }
+        return this.isSend(item) ? '发送并回车' : '填充到当前终端'
     }
 
     preview (item: ResolvedButton): string {

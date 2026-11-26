@@ -20,6 +20,7 @@ import { ConfirmModalComponent } from './components/confirmModal.component'
 import { ButtonEditModalComponent } from './components/buttonEditModal.component'
 import { PaletteModalComponent } from './components/paletteModal.component'
 import { ColorSwatchesComponent } from './components/colorSwatches.component'
+import { TemplateHelpModalComponent } from './components/templateHelpModal.component'
 import { StatusToastComponent } from './components/statusToast.component'
 import { SortableDirective } from './directives/sortable.directive'
 import { WorkwenchSettingsComponent } from './settings/workwenchSettings.component'
@@ -50,6 +51,7 @@ import { SceneEditModalComponent } from './settings/sceneEditModal.component'
         ButtonEditModalComponent,
         PaletteModalComponent,
         ColorSwatchesComponent,
+        TemplateHelpModalComponent,
         StatusToastComponent,
         SortableDirective,
         WorkwenchSettingsComponent,

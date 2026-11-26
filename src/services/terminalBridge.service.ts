@@ -27,6 +27,19 @@ export class TerminalBridgeService {
         private app: AppService,
     ) {
         this.app.activeTabChange$.subscribe(() => this.refreshTarget())
+        // Catch-all for focus moves that fire no tab-level event (pane
+        // clicks inside a split are covered by focusChanged$, but terminal
+        // clicks across tabs rely on this).  Debounced and idempotent.
+        let focusTimer: number | null = null
+        window.addEventListener('focusin', () => {
+            if (focusTimer !== null) {
+                clearTimeout(focusTimer)
+            }
+            focusTimer = window.setTimeout(() => {
+                focusTimer = null
+                this.refreshTarget()
+            }, 120)
+        })
     }
 
     registerTab (tab: BaseTerminalTabComponent<any>): void {
@@ -106,11 +119,15 @@ export class TerminalBridgeService {
         }
     }
 
+    private splitFocusSubscription: Subscription | null = null
+
     private refreshTarget (): void {
         for (const subscription of this.targetSubscriptions) {
             subscription.unsubscribe()
         }
         this.targetSubscriptions = []
+        this.splitFocusSubscription?.unsubscribe()
+        this.splitFocusSubscription = null
 
         const emit = (): void => {
             const terminal = this.findActiveTerminal()
@@ -121,6 +138,14 @@ export class TerminalBridgeService {
             })
         }
         emit()
+
+        // Panes inside a split don't change the active top-level tab, so
+        // without this hook the target would stick to whatever pane attached
+        // last (e.g. the newest one) instead of the focused one.
+        const active = this.app.activeTab
+        if (active instanceof SplitTabComponent) {
+            this.splitFocusSubscription = active.focusChanged$.subscribe(() => this.refreshTarget())
+        }
 
         const terminal = this.findActiveTerminal()
         if (!terminal) {
